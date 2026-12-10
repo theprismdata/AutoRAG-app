@@ -75,7 +75,12 @@ it prints the renderer URL and both debug endpoints before starting.
 `scripts/sync-librarian.mjs`. That script fast-forwards the ignored
 `.upstream/autorag` clone to public `origin/main`, builds the librarian when
 the upstream HEAD or build artifacts change, and prints the exact HEAD. Never
-replace the dependency with `file:..` or a local sibling path.
+replace the dependency with `file:..` or a local sibling path. To try an
+unreleased librarian change locally, build it in its own checkout and set
+`DAZZI_LIBRARIAN_DIR` to that checkout for the command; the script then stages
+that build instead of the pinned clone, after checking that it is
+`@autorag/librarian` with the app's pinned `pi-coding-agent`. The variable is
+for local runs only and never belongs in config, scripts, or CI.
 
 `dupey` is required for development and production builds. Set
 `AUTORAG_SKIP_DUPEY_CHECK=1` only for an intentional degraded run.
