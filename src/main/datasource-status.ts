@@ -71,7 +71,7 @@ const BACKEND_BINARIES: Readonly<Record<string, string>> = {
 };
 
 /** Templates whose chunks AutoRAG itself persists under `.autorag/datasources/<id>/<instance>/chunks.json`. */
-const CHUNK_STORE_TEMPLATES = new Set(["cloud-drive", "mail-export", "spotlight", "rss", "github", "github-gist"]);
+const CHUNK_STORE_TEMPLATES = new Set(["google-drive", "cloud-drive", "mail-export", "spotlight", "rss", "github", "github-gist"]);
 
 /**
  * Desktop source app each template reads from, detected separately from the
@@ -310,6 +310,7 @@ export function createDataSourceStatusService(deps: DataSourceStatusDeps): DataS
 	const listSnapshot = async (): Promise<DataSourcesSnapshot> => {
 		const path = configPath();
 		const empty: DataSourcesSnapshot = {
+			googleDriveAvailable: BUILTIN_DATASOURCE_SKILL_NAMES.includes("google-drive"),
 			configPath: path,
 			configExists: await stat(path).then(() => true, () => false),
 			error: null,

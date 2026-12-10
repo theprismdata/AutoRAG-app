@@ -12,6 +12,7 @@ import { Cloud, Folder, Images, Mail, Search, type LucideIcon } from "lucide-rea
 import {
 	siDiscord,
 	siGithub,
+	siGoogledrive,
 	siKakaotalk,
 	siNotion,
 	siObsidian,
@@ -26,6 +27,7 @@ import { SLACK_MARK } from "./slackMark";
 const BRAND_BY_TEMPLATE: Readonly<Record<string, SimpleIcon>> = {
 	discord: siDiscord,
 	github: siGithub,
+	"google-drive": siGoogledrive,
 	"github-gist": siGithub,
 	kakao: siKakaotalk,
 	notion: siNotion,

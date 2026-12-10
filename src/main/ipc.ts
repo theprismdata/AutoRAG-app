@@ -173,6 +173,8 @@ export function registerSettingsIpcHandlers(service: SettingsBridge): void {
 	ipcMain.handle(SETTINGS_CHANNELS.permSet, (_event, path: string, value, cascade) => service.permSet(path, value, cascade));
 	ipcMain.handle(SETTINGS_CHANNELS.permClear, (_event, path: string) => service.permClear(path));
 	ipcMain.handle(SETTINGS_CHANNELS.permExplicitUnder, (_event, path: string) => service.permExplicitUnder(path));
+	ipcMain.handle(SETTINGS_CHANNELS.driveConnect, (_event, folder) => service.driveConnect(folder));
+	ipcMain.handle(SETTINGS_CHANNELS.driveConnectCancel, () => service.driveConnectCancel());
 	ipcMain.handle(SETTINGS_CHANNELS.sourcesList, () => service.sourcesList());
 	ipcMain.handle(SETTINGS_CHANNELS.sourcesSetEnabled, (_event, id: string, enabled: boolean) => service.sourcesSetEnabled(id, enabled));
 	ipcMain.handle(SETTINGS_CHANNELS.sourcesSetDescription, (_event, id: string, description: string) =>

@@ -226,7 +226,7 @@ export function SettingsView({ initialCategory = "general", onSettingsChanged }:
 					/>
 				);
 			default:
-				return <AppsPage snapshot={snapshot} onSaved={saveSnapshot} sources={sources} onOpenSource={(alias) => setCategory(`source:${alias}`)} />;
+				return <AppsPage setSources={setSources} snapshot={snapshot} onSaved={saveSnapshot} sources={sources} onOpenSource={(alias) => setCategory(`source:${alias}`)} />;
 		}
 	})();
 

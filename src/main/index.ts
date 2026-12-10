@@ -28,7 +28,7 @@ import { ONBOARDING_CHANNELS, ONBOARDING_PENDING_FLAG, type NetworkCheck } from 
 import { SMART_INDEXING_CHANNELS } from "../shared/smart-indexing-contract";
 import type { AppAppearance, AppSettings, ConfigRefreshResult } from "../shared/settings-contract";
 import { attachQuickLook, PREVIEW_PRIVILEGED_SCHEME, registerPreviewProtocol, registerQuickLookIpc } from "../preview/node/register";
-import { createDefaultParserRegistry, DEFAULT_MAX_SOURCE_BYTES, writeDefaultConfig } from "@autorag/librarian";
+import { BUILTIN_DATASOURCE_SKILL_NAMES, createDefaultParserRegistry, DEFAULT_MAX_SOURCE_BYTES, writeDefaultConfig } from "@autorag/librarian";
 import { readRawConfigObject, resolveConfigPath, writeConfigObject } from "@autorag/librarian/core";
 import { DEFAULT_CODE_FOLDER_NAMES, isJsonObject, SETTINGS_CHANNELS } from "../shared/settings-contract";
 import { LOCAL_REFRESH_METHODS } from "./index-refresh";
@@ -71,6 +71,7 @@ import { createDefaultAgentFactory, createSearchService } from "./search-service
 import { resolveAppSessionModel } from "./agents/app-model";
 import { createSmartIndexingService } from "./smart-indexing-service";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
+import { createDriveConnection } from "./google-drive-connect";
 import { createSettingsService } from "./settings-service";
 import { detectSystemLanguage } from "./system-language";
 import {
@@ -608,7 +609,22 @@ app.whenReady().then(async () => {
 		jobPath: join(import.meta.dirname, "refresh-job.js"),
 		configPath: autoragConfigPath,
 	});
+	const driveConnection = createDriveConnection({
+		configPath: autoragConfigPath,
+		isAvailable: () => BUILTIN_DATASOURCE_SKILL_NAMES.includes("google-drive"),
+		chooseClient: async () => {
+			const options: OpenDialogOptions = {
+				title: t("settingsSources.drive.choose"),
+				properties: ["openFile"],
+				filters: [{ name: "JSON", extensions: ["json"] }],
+			};
+			const pick = mainWindow ? await dialog.showOpenDialog(mainWindow, options) : await dialog.showOpenDialog(options);
+			return pick.canceled ? undefined : pick.filePaths[0];
+		},
+	});
+	app.once("will-quit", driveConnection.cancel);
 	const settingsService = createSettingsService({
+		driveConnection,
 		directory: join(app.getPath("userData"), "settings"),
 		// A first run (no stored choice) follows the OS language; onboarding shows it before the user could set one.
 		systemLanguage: detectSystemLanguage({
