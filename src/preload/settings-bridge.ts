@@ -10,6 +10,8 @@ export function createSettingsBridge(ipcRenderer: IpcRenderer): SettingsBridge {
 		permSet: (path, value, cascade) => ipcRenderer.invoke(SETTINGS_CHANNELS.permSet, path, value, cascade),
 		permClear: (path) => ipcRenderer.invoke(SETTINGS_CHANNELS.permClear, path),
 		permExplicitUnder: (path) => ipcRenderer.invoke(SETTINGS_CHANNELS.permExplicitUnder, path),
+		driveConnect: (folder) => ipcRenderer.invoke(SETTINGS_CHANNELS.driveConnect, folder),
+		driveConnectCancel: () => ipcRenderer.invoke(SETTINGS_CHANNELS.driveConnectCancel),
 		sourcesList: () => ipcRenderer.invoke(SETTINGS_CHANNELS.sourcesList),
 		sourcesSetEnabled: (id, enabled) => ipcRenderer.invoke(SETTINGS_CHANNELS.sourcesSetEnabled, id, enabled),
 		sourcesSetDescription: (id, description) => ipcRenderer.invoke(SETTINGS_CHANNELS.sourcesSetDescription, id, description),

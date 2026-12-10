@@ -42,6 +42,7 @@ export interface EmbeddingSettingsService {
 export interface SettingsServiceDeps {
 	readonly directory: string;
 	readonly dataSources: DataSourceStatusService;
+	readonly driveConnection?: ReturnType<typeof import("./google-drive-connect").createDriveConnection>;
 	readonly models: ModelStatusService;
 	readonly config: AutoRagConfigService;
 	readonly refreshConfig: (methods?: readonly string[]) => Promise<ConfigRefreshResult>;
@@ -150,6 +151,8 @@ export function createSettingsService(deps: SettingsServiceDeps): SettingsBridge
 				.filter(([source]) => source === pathName || source.startsWith(`${pathName}/`))
 				.map(([source, value]) => ({ path: source, value }));
 		},
+		driveConnect: async (folder) => deps.driveConnection?.connect(folder) ?? "failed",
+		driveConnectCancel: async () => deps.driveConnection?.cancel(),
 		sourcesList: () => deps.dataSources.list(),
 		sourcesSetEnabled: async (id, enabled) => {
 			await deps.dataSources.setEnabled(id, enabled);

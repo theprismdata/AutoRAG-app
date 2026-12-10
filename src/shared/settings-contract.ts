@@ -40,6 +40,8 @@ export const SETTINGS_CHANNELS = {
 	embeddingGet: "embedding:get",
 	embeddingPlan: "embedding:plan",
 	embeddingApply: "embedding:apply",
+	driveConnect: "sources:drive-connect",
+	driveConnectCancel: "sources:drive-connect-cancel",
 	sourcesSync: "sources:sync",
 	refreshScheduleGet: "refreshSchedule:get",
 	refreshScheduleApply: "refreshSchedule:apply",
@@ -155,7 +157,10 @@ export interface DataSourceRow {
 }
 
 /** Read fresh from the shared AutoRAG config on every call; the app keeps no copy. */
+export type DriveConnectResult = "connected" | "cancelled" | "timeout" | "failed" | "busy";
+
 export interface DataSourcesSnapshot {
+	readonly googleDriveAvailable?: boolean;
 	readonly configPath: string;
 	readonly configExists: boolean;
 	/** Config could not be read; `sources` is empty. */
@@ -486,6 +491,8 @@ export interface SettingsBridge {
 	/** Explicit values at or under a folder path (drives Mixed detection and the confirm modal counts). */
 	permExplicitUnder(path: string): Promise<readonly { readonly path: string; readonly value: Permission }[]>;
 
+	driveConnect(folder: string | null): Promise<DriveConnectResult>;
+	driveConnectCancel(): Promise<void>;
 	sourcesList(): Promise<DataSourcesSnapshot>;
 	/** Writes `enabled` into the shared AutoRAG config, then returns the fresh snapshot. */
 	sourcesSetEnabled(id: string, enabled: boolean): Promise<DataSourcesSnapshot>;

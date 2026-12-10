@@ -1770,6 +1770,20 @@
     }
   },
   "settingsSources": {
+    "drive": {
+      "summary": "マイドライブに読み取り専用で接続し、ファイルの本文を検索します。",
+      "instructions": "アプリの管理者から提供されたデスクトップ用 OAuth クライアントの JSON を選択してください。ブラウザーで接続する Google アカウントを選び、読み取りを許可してください。",
+      "scope": "接続範囲",
+      "all": "マイドライブ全体",
+      "folder": "特定のフォルダー",
+      "folderId": "フォルダー ID",
+      "choose": "クライアント JSON を選択",
+      "waiting": "ブラウザーでの承認を待っています…",
+      "failed": "接続できませんでした。クライアントファイルとフォルダーの権限を確認して再試行してください。",
+      "timeout": "承認がタイムアウトしました。再試行してください。",
+      "busy": "別の Drive 接続を処理しています。",
+      "chunks": "{{count}} チャンク"
+    },
     "templates": {
       "telegram": {
         "summary": "telecrawl アーカイブから Telegram メッセージを検索します。"

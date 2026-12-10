@@ -1770,6 +1770,20 @@
     }
   },
   "settingsSources": {
+    "drive": {
+      "summary": "以只读方式连接我的云端硬盘，搜索文件正文。",
+      "instructions": "选择应用管理员提供的桌面版 OAuth 客户端 JSON 文件。在浏览器中选择要连接的 Google 账号，并授予读取权限。",
+      "scope": "连接范围",
+      "all": "整个我的云端硬盘",
+      "folder": "指定文件夹",
+      "folderId": "文件夹 ID",
+      "choose": "选择客户端 JSON",
+      "waiting": "正在等待浏览器授权…",
+      "failed": "连接失败。请检查客户端文件和文件夹权限，然后重试。",
+      "timeout": "授权超时，请重试。",
+      "busy": "另一个云端硬盘连接正在进行。",
+      "chunks": "{{count}} 个分块"
+    },
     "templates": {
       "telegram": {
         "summary": "从 telecrawl 存档中搜索 Telegram 消息。"

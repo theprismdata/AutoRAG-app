@@ -1770,6 +1770,20 @@
     }
   },
   "settingsSources": {
+    "drive": {
+      "summary": "Connect My Drive for read-only full-text search.",
+      "instructions": "Choose the desktop OAuth client JSON provided by the app operator. In your browser, select the Google account to connect and approve read access.",
+      "scope": "Connection scope",
+      "all": "All of My Drive",
+      "folder": "Specific folder",
+      "folderId": "Folder ID",
+      "choose": "Choose client JSON",
+      "waiting": "Waiting for browser approval…",
+      "failed": "Could not connect. Check the client file and folder access, then try again.",
+      "timeout": "Approval timed out. Try again.",
+      "busy": "Another Drive connection is in progress.",
+      "chunks": "{{count}} chunks"
+    },
     "templates": {
       "telegram": {
         "summary": "Search Telegram messages from the telecrawl archive."

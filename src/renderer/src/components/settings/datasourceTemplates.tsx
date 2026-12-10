@@ -66,6 +66,15 @@ const CRAWLER_ADVANCED: FieldGroup = {
 
 export const TEMPLATES: readonly TemplateMeta[] = [
 	{
+		id: "google-drive",
+		label: "Google Drive",
+		binary: null,
+		summary: "settingsSources.drive.summary",
+		channels: "none",
+		polling: true,
+		groups: [],
+	},
+	{
 		id: "telegram",
 		label: "Telegram",
 		binary: "telecrawl",

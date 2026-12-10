@@ -858,10 +858,15 @@ function EvidencePanel({
 						{item.number}. {heading}
 					</button>
 				)}
-				{url === null ? null : (
-					<div className="evidence-url mt-4 text-badge text-accent-text truncate" title={url}>
+				{url === null || source === null ? null : (
+					<button
+						type="button"
+						className="evidence-url block w-full mt-4 text-left text-badge text-accent-text truncate cursor-pointer border-0 bg-transparent p-0 hover:underline"
+						title={`${t("inspector.evidencePanel.openInBrowser")} — ${url}`}
+						onClick={() => onReveal(source)}
+					>
 						{url}
-					</div>
+					</button>
 				)}
 				{detail === null ? null : <div className="preview-sub mt-4 text-badge text-ink-muted">{detail}</div>}
 

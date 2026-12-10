@@ -24,6 +24,7 @@ import type {
 import { t, type LocaleKey } from "../../../../shared/i18n/core";
 import { ConnectorFieldInput, TEMPLATE_BY_ID, type FieldSpec } from "./datasourceTemplates";
 import { ModalShell, ModalActions, Note, PromptModal, Row, Section, SettingsPageHead, StatusDot } from "./SettingsKit";
+import { DriveConnectModal } from "./DriveConnectModal";
 import { SourceIcon } from "./SourceIcon";
 import { asRecord, getAt, listOf, stringOf, useConfigWriter } from "./configSupport";
 import { Switch } from "../primitives/Switch";
@@ -47,7 +48,7 @@ const GALLERY_GROUPS: readonly { readonly title: LocaleKey; readonly ids: readon
 	{ title: "settingsSources.apps.groups.messengers", ids: ["slack", "kakao", "discord", "telegram", "whatsapp", "lark"] },
 	{ title: "settingsSources.apps.groups.docsNotes", ids: ["notion", "obsidian", "clawgallery"] },
 	{ title: "settingsSources.apps.groups.mail", ids: ["mailcrawl", "mail-export"] },
-	{ title: "settingsSources.apps.groups.cloudDev", ids: ["cloud-drive", "github", "github-gist"] },
+	{ title: "settingsSources.apps.groups.cloudDev", ids: ["google-drive", "cloud-drive", "github", "github-gist"] },
 	{ title: "settingsSources.apps.groups.newsOther", ids: ["rss", "spotlight"] },
 ];
 
@@ -98,6 +99,7 @@ function sourceMeta(row: DataSourceRow): string {
 	const { state, chunkCount, unit } = row.index;
 	const noun = unit === null ? t("settingsSources.common.itemNoun") : t(UNIT_LABEL[unit]);
 	// Content the backend already holds outranks "the desktop app is missing".
+	if (row.type === "google-drive" && state === "indexed" && chunkCount !== null) return t("settingsSources.drive.chunks", { count: chunkCount });
 	if (state === "indexed" && chunkCount !== null) return t("settingsSources.meta.chunkCount", { noun, count: chunkCount.toLocaleString() });
 	if (row.install.app.required && row.install.app.installed === false) return t("settingsSources.meta.appNeeds", { name: row.install.app.name });
 	if (state === "empty") return t("settingsSources.meta.importedNone", { noun });
@@ -384,11 +386,13 @@ export function AppsPage({
 	snapshot,
 	onSaved,
 	sources,
+	setSources,
 	onOpenSource,
 }: {
 	readonly snapshot: AutoRagConfigSnapshot;
 	readonly onSaved: (next: AutoRagConfigSnapshot) => void;
 	readonly sources: DataSourcesSnapshot | null;
+	readonly setSources: (next: DataSourcesSnapshot) => void;
 	readonly onOpenSource: (alias: string) => void;
 }): ReactElement {
 	useTranslation();
@@ -437,7 +441,7 @@ export function AppsPage({
 						<div className="settings-list">
 							{group.ids.map((templateId) => {
 								const template = TEMPLATE_BY_ID[templateId];
-								if (template === undefined) return null;
+								if (template === undefined || (templateId === "google-drive" && !sources?.googleDriveAvailable)) return null;
 								return (
 									<div className="settings-list-row" key={templateId}>
 										<SourceIcon type={templateId} label={template.label} />
@@ -446,9 +450,9 @@ export function AppsPage({
 											<span className="settings-list-meta">{t(template.summary)}</span>
 										</span>
 										{connectedTypes.has(templateId) ? <span className="settings-badge">{t("settingsSources.apps.connected")}</span> : null}
-										<button type="button" className="linear-btn" onClick={() => setAddTemplate(templateId)}>
+										{(templateId !== "google-drive" || !connectedTypes.has(templateId)) && <button type="button" className="linear-btn" onClick={() => setAddTemplate(templateId)}>
 											<Plus size={13} aria-hidden="true" focusable="false" />{t("settingsSources.apps.connect")}
-										</button>
+										</button>}
 									</div>
 								);
 							})}
@@ -456,7 +460,14 @@ export function AppsPage({
 					</div>
 				))}
 			</Section>
-			{addTemplate !== null ? (
+			{addTemplate === "google-drive" ? (
+				<DriveConnectModal onClose={() => setAddTemplate(null)} onConnected={async () => {
+					onSaved(await settings.configGet());
+					setSources(await settings.sourcesList());
+					setAddTemplate(null);
+					onOpenSource("google-drive");
+				}} />
+			) : addTemplate !== null ? (
 				<PromptModal
 					title={t("settingsSources.apps.promptTitle", { name: templateLabel(addTemplate) })}
 					description={t("settingsSources.apps.promptDesc")}
@@ -491,6 +502,13 @@ export function SourceDetailPage({
 	const [busy, setBusy] = useState(false);
 	const [localError, setLocalError] = useState<string | null>(null);
 	const [confirmDelete, setConfirmDelete] = useState(false);
+	const activity = useIndexActivity();
+	const running = activityItem(activity, `source:${alias}`)?.state === "running";
+	const wasRunning = useRef(false);
+	useEffect(() => {
+		if (wasRunning.current && !running) void settings.sourcesList().then(setSources, () => undefined);
+		wasRunning.current = running;
+	}, [running, setSources]);
 	const entry = asRecord(asRecord(snapshot.config.datasources)?.[alias]);
 	const type = entry !== null ? stringOf(entry.type) || alias : alias;
 	const template = TEMPLATE_BY_ID[type];
@@ -587,10 +605,10 @@ export function SourceDetailPage({
 				) : null}
 				<Row name={t("settingsSources.sourceDetail.refreshName")} hint={row !== null && row.index.indexedAt !== null ? t("settingsSources.sourceDetail.refreshLast", { date: new Date(row.index.indexedAt).toLocaleString() }) : t("settingsSources.sourceDetail.refreshNever")}>
 					<span className="settings-status">
-						<StatusDot tone={row === null ? "off" : sourceTone(row)} />
-						{row === null ? t("settingsSources.sourceDetail.stateNone") : sourceMeta(row)}
+						<StatusDot tone={running ? "run" : row === null ? "off" : sourceTone(row)} />
+						{running ? t("settingsSources.common.syncing") : row === null ? t("settingsSources.sourceDetail.stateNone") : sourceMeta(row)}
 					</span>
-					<button type="button" className="linear-btn settings-btn-quiet" disabled={busy || row === null} onClick={() => void syncNow()}>{t("settingsSources.indexing.rowRefreshTitle")}</button>
+					<button type="button" className="linear-btn settings-btn-quiet" disabled={busy || running || row === null || !row.enabled} onClick={() => void syncNow()}>{t("settingsSources.indexing.rowRefreshTitle")}</button>
 				</Row>
 				<Row name={t("settingsSources.sourceDetail.intervalName")} hint={t("settingsSources.sourceDetail.intervalHint")}>
 					<select

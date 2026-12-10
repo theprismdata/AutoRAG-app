@@ -14,7 +14,10 @@ import { type FileKind, kindFromExtension } from "./kinds";
  * A web evidence source (the model cited a page, not a file): its normalized
  * http(s) URL, opened in the OS browser instead of revealed in the Finder.
  */
-export const evidenceSourceUrl = webUrl;
+export function evidenceSourceUrl(source: string): string | null {
+	const drive = /^\/[\w-]+\/[\w-]+\/(?:google-docs|drive-files)\/([\w-]+)\/versions\/\d+\/(?:catalog|chunks\/[\w-]+)$/.exec(source);
+	return drive ? `https://drive.google.com/open?id=${drive[1]}` : webUrl(source);
+}
 
 /**
  * Cited numbers in an answer that have no matching evidence entry. The
@@ -59,7 +62,7 @@ export function evidenceHeading(title: string, source: string | null): string {
 export function isLocalEvidenceSource(source: string | null): source is string {
 	if (source === null) return false;
 	const trimmed = source.trim();
-	if (trimmed === "" || webUrl(trimmed) !== null) return false;
+	if (trimmed === "" || evidenceSourceUrl(trimmed) !== null) return false;
 	if (trimmed.startsWith("/")) {
 		const [datasource, instance, surface] = trimmed.split("/").filter((part) => part.length > 0);
 		if (
